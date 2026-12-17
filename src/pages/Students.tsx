@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { Download } from 'lucide-react'
 import {
   CalendarCheck2,
   Car,
@@ -105,6 +106,61 @@ export function StudentsPage() {
     guardians.filter((g) => g.studentIds.includes(studentId))
   const teacherName = (id: string) => teachers.find((t) => t.id === id)?.name ?? 'Teacher'
 
+  const exportCsv = () => {
+    const escapeCell = (value: string | number | undefined) => {
+      const text = String(value ?? '')
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+    }
+    const header = [
+      'Student ID',
+      'Full Name',
+      'Age',
+      'Class',
+      'Age Group',
+      'Guardians',
+      'Address',
+      'Pick-up Plates',
+      'Joined',
+      'Allergies',
+    ]
+    const rows = students.map((s) => {
+      const cls = classes.find((c) => c.id === s.classId)
+      const gs = guardians
+        .filter((g) => g.studentIds.includes(s.id))
+        .map(
+          (g) =>
+            `${g.fullName} (${g.relationship}${g.primaryContact ? ', primary' : ''}) — ${g.phone}, ${g.email}`,
+        )
+        .join(' | ')
+      return [
+        s.studentId,
+        s.fullName,
+        s.age,
+        cls?.name ?? '',
+        cls?.ageGroup ?? '',
+        gs,
+        s.address,
+        s.approvedPlates.join(', '),
+        s.joinedOn,
+        s.allergies ?? '',
+      ]
+    })
+    const csv = [header, ...rows].map((row) => row.map(escapeCell).join(',')).join('\r\n')
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `littlesprouts-students-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    toast({
+      title: 'Students exported!',
+      description: `${students.length} students saved as CSV — opens in Excel or Google Sheets.`,
+    })
+  }
+
   const handleAdd = () => {
     if (!form.fullName.trim()) {
       setError('Please enter the child’s full name.')
@@ -141,10 +197,16 @@ export function StudentsPage() {
         title="Students"
         description="Every little sprout in our care — profiles, class placements, guardians and pick-up details."
         actions={
-          <Button onClick={() => setAddOpen(true)}>
-            <Plus className="size-4.5" strokeWidth={2.6} />
-            Add student
-          </Button>
+          <>
+            <Button variant="secondary" onClick={exportCsv}>
+              <Download className="size-4" />
+              Export CSV
+            </Button>
+            <Button onClick={() => setAddOpen(true)}>
+              <Plus className="size-4.5" strokeWidth={2.6} />
+              Add student
+            </Button>
+          </>
         }
       />
 

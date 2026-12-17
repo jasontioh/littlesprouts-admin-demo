@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { ImagePlus, X } from 'lucide-react'
 import { CalendarRange, Check, FilterX, Plus, SearchX } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { differenceInCalendarDays, isToday } from 'date-fns'
@@ -47,6 +48,7 @@ interface LogFormState {
   medicine: string
   category: 'learning' | 'activity' | 'other'
   note: string
+  media: string[]
 }
 
 const defaultForm = (classId = 'c1', teacherId = 't1'): LogFormState => ({
@@ -63,6 +65,7 @@ const defaultForm = (classId = 'c1', teacherId = 't1'): LogFormState => ({
   medicine: '',
   category: 'learning',
   note: '',
+  media: [],
 })
 
 export function DailyLogsPage() {
@@ -78,6 +81,7 @@ export function DailyLogsPage() {
   const [logOpen, setLogOpen] = useState(false)
   const [form, setForm] = useState<LogFormState>(() => defaultForm())
   const [formError, setFormError] = useState('')
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   useEffect(() => {
     if (searchParams.get('new') === '1') {
@@ -165,6 +169,24 @@ export function DailyLogsPage() {
     if (formError) setFormError('')
   }
 
+  const handleFiles = (files: FileList | null) => {
+    if (!files) return
+    const room = 3 - form.media.length
+    Array.from(files)
+      .slice(0, Math.max(0, room))
+      .forEach((file) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            setForm((f) =>
+              f.media.length >= 3 ? f : { ...f, media: [...f.media, reader.result as string] },
+            )
+          }
+        }
+        reader.readAsDataURL(file)
+      })
+  }
+
   const submitLog = () => {
     if (form.studentIds.length === 0) {
       setFormError('Pick at least one child for this log.')
@@ -195,6 +217,7 @@ export function DailyLogsPage() {
       input.category = form.category
       input.note = form.note.trim() || 'Learning activity'
     }
+    if (form.media.length > 0) input.media = form.media
     addLog(input)
     toast({
       title: `${ACTIVITY_META[form.activity].label} log saved`,
@@ -383,6 +406,20 @@ export function DailyLogsPage() {
                                   <span className="font-bold text-ink-3">{d.label}:</span>{' '}
                                   {d.value}
                                 </span>
+                              ))}
+                            </div>
+                          )}
+                          {log.media && log.media.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {log.media.map((src, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => setLightboxSrc(src)}
+                                  className="cursor-pointer overflow-hidden rounded-xl border border-line transition hover:opacity-90"
+                                >
+                                  <img src={src} alt="Log photo" className="h-16 w-20 object-cover" />
+                                </button>
                               ))}
                             </div>
                           )}
@@ -615,7 +652,68 @@ export function DailyLogsPage() {
               onChange={(e) => setForm({ ...form, note: e.target.value })}
             />
           )}
+
+          {/* Photos */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-[13px] font-bold text-ink">Photos (optional)</p>
+              <span className="text-[11px] font-semibold text-ink-3">{form.media.length}/3</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {form.media.map((src, i) => (
+                <div key={i} className="relative">
+                  <img
+                    src={src}
+                    alt={`Attached photo ${i + 1}`}
+                    className="h-16 w-20 rounded-xl border border-line object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove photo"
+                    onClick={() =>
+                      setForm((f) => ({ ...f, media: f.media.filter((_, idx) => idx !== i) }))
+                    }
+                    className="absolute -right-1.5 -top-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full bg-ink text-surface shadow-sm"
+                  >
+                    <X className="size-3" strokeWidth={3} />
+                  </button>
+                </div>
+              ))}
+              {form.media.length < 3 && (
+                <label className="flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong bg-surface-2/50 text-ink-3 transition hover:border-brand hover:text-brand-ink">
+                  <ImagePlus className="size-4.5" />
+                  <span className="text-[10px] font-bold">Add photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      handleFiles(e.target.files)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+          </div>
         </div>
+      </Modal>
+
+      <Modal
+        open={!!lightboxSrc}
+        onClose={() => setLightboxSrc(null)}
+        eyebrow={<Badge tone="sky">Photo attachment</Badge>}
+        title="Log photo"
+        width="max-w-2xl"
+      >
+        {lightboxSrc && (
+          <img
+            src={lightboxSrc}
+            alt="Log attachment"
+            className="w-full rounded-2xl border border-line object-contain"
+          />
+        )}
       </Modal>
     </div>
   )

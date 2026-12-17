@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import {
   BookOpenCheck,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   Clock,
   Plus,
@@ -25,7 +26,7 @@ import { useAppStore } from '../store/AppStore'
 import { useToast } from '../store/ToastContext'
 import { Button } from '../components/ui/Button'
 import { ClassChip } from '../components/ui/ClassChip'
-import { SelectInput, TextInput } from '../components/ui/Field'
+import { SelectInput, TextArea, TextInput } from '../components/ui/Field'
 import { Drawer, Modal } from '../components/ui/Overlays'
 import {
   Avatar,
@@ -390,6 +391,11 @@ function NewPlanModal({
   const [classId, setClassId] = useState('c1')
   const [teacherId, setTeacherId] = useState('t1')
   const [error, setError] = useState('')
+  const [showMore, setShowMore] = useState(false)
+  const [outcomes, setOutcomes] = useState('')
+  const [activity, setActivity] = useState('')
+  const [materials, setMaterials] = useState('')
+  const [notes, setNotes] = useState('')
 
   const cls = classes.find((c) => c.id === classId)!
   const classSize = students.filter((s) => s.classId === classId).length
@@ -401,6 +407,11 @@ function NewPlanModal({
     setClassId('c1')
     setTeacherId('t1')
     setError('')
+    setShowMore(false)
+    setOutcomes('')
+    setActivity('')
+    setMaterials('')
+    setNotes('')
   }
 
   return (
@@ -439,7 +450,10 @@ function NewPlanModal({
                 teacherId,
                 numberOfChildren: classSize,
                 ageOfChildren: cls.ageOfChildren,
-                activityOfLesson: undefined,
+                learningOutcomes: outcomes.trim() || undefined,
+                activityOfLesson: activity.trim() || undefined,
+                materials: materials.trim() || undefined,
+                notes: notes.trim() || undefined,
                 workResults: [],
               })
               reset()
@@ -503,6 +517,46 @@ function NewPlanModal({
           <span className="font-bold text-ink">{classSize}</span> children in {cls.name} · age{' '}
           {cls.ageOfChildren}
         </p>
+
+        <button
+          type="button"
+          onClick={() => setShowMore((v) => !v)}
+          className="flex w-full cursor-pointer items-center justify-between rounded-2xl border border-line bg-surface-2/50 px-3.5 py-2.5 text-xs font-extrabold text-ink-2 transition hover:bg-surface-2"
+        >
+          <span>{showMore ? 'Hide details' : 'Add standards, activity & materials (optional)'}</span>
+          <ChevronDown className={cn('size-4 transition-transform', showMore && 'rotate-180')} />
+        </button>
+
+        {showMore && (
+          <div className="space-y-4">
+            <TextInput
+              label="Learning outcomes"
+              placeholder="What will children be able to do?"
+              value={outcomes}
+              onChange={(e) => setOutcomes(e.target.value)}
+            />
+            <TextArea
+              label="Activity of lesson"
+              rows={2}
+              placeholder="How will the lesson run?"
+              value={activity}
+              onChange={(e) => setActivity(e.target.value)}
+            />
+            <TextInput
+              label="Materials"
+              placeholder="e.g. Paint, paper, aprons"
+              value={materials}
+              onChange={(e) => setMaterials(e.target.value)}
+            />
+            <TextArea
+              label="Notes"
+              rows={2}
+              placeholder="Anything to remember?"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+        )}
       </div>
     </Modal>
   )

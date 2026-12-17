@@ -47,6 +47,7 @@ interface NewLogInput {
   symptoms?: string
   medicine?: string
   category?: DailyLog['category']
+  media?: string[]
 }
 
 interface NewStudentInput {

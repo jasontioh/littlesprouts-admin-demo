@@ -22,11 +22,10 @@ production-quality design and motion throughout.
   touch-friendly controls.
 - **Interactive demo flows** (all in-memory, resets on reload):
   - Dashboard with live metrics, attendance trend, activity donut, latest logs, upcoming lessons.
-  - **Students:** search, class filters, profile drawer (guardians, pick-up plates, attendance, logs), add student.
-  - **Daily Logs:** class/student/activity/date filters, grouped timeline, dynamic new-log form
-    (meal, nap, diaper, bath, temperature, health, learning & play).
+  - **Students:** search, class filters, profile drawer (guardians, pick-up plates, attendance, logs), add student, **Export CSV** (opens in Excel/Sheets).
+  - **Daily Logs:** class/student/activity/date filters, grouped timeline, **photo attachments** with thumbnail preview + lightbox, dynamic new-log form (meal, nap, diaper, bath, temperature, health, learning & play).
   - **Attendance:** date + class picker, present/absent toggles, live summary ring, per-class snapshot.
-  - **Lesson Plans:** upcoming/all/past views, class filter, detail drawer, create plan.
+  - **Lesson Plans:** upcoming/all/past views, class filter, detail drawer, create plan with optional collapsible standards/activity/materials/notes fields.
   - **Classes:** colour-coded class cards and class detail drawer.
   - **Teachers / Guardians / Users & Access:** directory views, app access invites/revokes, invite user.
   - **Announcements:** class & student notices, drafts, send-notification flow.

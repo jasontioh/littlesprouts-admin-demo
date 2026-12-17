@@ -72,6 +72,7 @@ export interface DailyLog {
   symptoms?: string
   medicine?: string
   category?: 'learning' | 'activity' | 'other'
+  media?: string[]
 }
 
 export interface AttendanceRecord {
