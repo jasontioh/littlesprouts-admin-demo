@@ -20,6 +20,9 @@ export function describeLog(log: DailyLog): string {
     case 'health':
       return log.healthy === false ? (log.symptoms ?? 'Not feeling well') : 'Healthy'
     case 'activity':
+      if (log.category === 'activity' && log.note) {
+        return log.note.replace(/^Outdoor play — /, '')
+      }
       return log.note ?? 'Learning time'
   }
 }
