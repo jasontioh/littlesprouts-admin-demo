@@ -19,7 +19,7 @@ export default function App() {
     <ThemeProvider>
       <ToastProvider>
         <AppStoreProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
             <Routes>
               <Route element={<AppShell />}>
                 <Route index element={<DashboardPage />} />

@@ -6,6 +6,8 @@ real dashboard's functionality — students, classes, teachers, guardians, atten
 daily logs, lesson plans, announcements and user access — with a calmer, friendlier,
 production-quality design and motion throughout.
 
+**Live demo:** https://jasontioh.github.io/littlesprouts-admin-demo/
+
 ![Dashboard preview](docs/screenshots/dashboard.png)
 
 ## Highlights
